@@ -1,0 +1,112 @@
+# BeanLedger on DigitalOcean
+
+## Host
+
+- Droplet: 624319176, named beanledger, SFO3.
+- IPv4: 143.198.96.75; IPv6: 2604:a880:4:1d0:0:3:f1a3:8000.
+- Plan: 2 vCPU, 4 GiB RAM, 80 GiB disk, $24/month before tax.
+- NixOS 26.05, pinned in flake.lock. Review/upgrade before its December 2026 support end.
+- Disk: /dev/vda, BIOS GRUB, ext4 root and 2 GiB swap.
+- Test hostname: dev.beanledger.coffee. Production remains on Pond.
+- SSH: urho only, public-key authentication; root SSH and passwords are disabled.
+  urho has passwordless sudo and is a trusted Nix administrator.
+- PostgreSQL 18 is local only. Caddy exposes HTTP/HTTPS.
+- Source: hosts/beanledger/, with hardware configuration generated on the droplet.
+
+## Release workflow
+
+Inspired by pond-nix/scripts/update-service.sh. Run from this repository on the workstation:
+
+```sh
+make update-release                         # latest published stable GitHub release
+make update-release VERSION=2026.11.28.0     # explicit release
+make check                                  # evaluate and verify unpacked artifact hash
+git diff -- release.json
+make deploy                                 # build, copy closure, activate NixOS
+make status
+```
+
+Requires Nix, gh, Python 3, Make, and SSH access. release.json pins the exact URL
+and unpacked Nix hash; it is not a floating latest URL. Nix verifies the archive
+against the pin during builds. Updating the pin alone does not deploy anything.
+Review and commit config changes. make deploy sets the system profile and
+activates the built closure; it does not run application migrations or import data.
+
+## Basic hardening
+
+Only TCP 22/80/443 are allowed inbound by the NixOS firewall (plus normal ICMP).
+PostgreSQL, Node, Caddy's admin API, SMTP capture, and its inbox bind locally.
+SSH accepts only urho with keys; root/password/keyboard-interactive login and
+X11 forwarding are disabled. Fail2ban watches sshd: five failures, one-hour ban.
+Forwarded/source-routed packet and redirect settings are restricted.
+BeanLedger runs as its own system user with no new privileges, a read-only system,
+private temporary storage, protected home directories, and no capabilities.
+Logs are capped at 256 MiB; weekly Nix garbage collection retains 30 days.
+
+These are baseline controls, not a claim of completed production readiness.
+Security updates require updating the pinned NixOS input, checking, and deploying;
+unattended flake changes are not enabled. Off-site backups, alerting, real mail,
+and console recovery testing remain production prerequisites.
+
+## Rehearsal data and mail
+
+The November 28 rehearsal uses a consistent custom-format pg_dump from Pond
+(PostgreSQL 15.18), restored with PostgreSQL 18 pg_restore into an empty database,
+using --single-transaction --exit-on-error --no-owner --no-acl --role=beanledger.
+This rehearsal used the source-version dump utility, rather than the newer
+client recommended in UPGRADE-15-18.md. The restore succeeded.
+
+The original private dump is outside Git on the workstation:
+~/.local/state/beanledger-migration/2026-11-28/pond.dump
+and on the new server at /root/beanledger-pond-20261128.dump (mode 0600).
+SHA256: 978c61f94205efd6c8a39a6a5e3c16fd59cb567e1e943c35c76fe8ad64e68f70
+
+Pond was running during this rehearsal dump; this is NOT a final cutover snapshot.
+Migrations 014 through 017 were applied successfully on the restored copy.
+The app now starts on boot and serves the dev hostname over verified HTTPS.
+The pre-migration PostgreSQL 18 dump is /root/beanledger-before-migrations-20261128.dump.
+Production may have newer writes. Test data must not be merged back into production.
+
+Mail uses SMTP to local Mailpit, not Mailgun. No customer email leaves the server.
+Open the private inbox through SSH:
+
+```sh
+ssh -N -L 8025:127.0.0.1:8025 urho@143.198.96.75
+# then open http://localhost:8025
+```
+
+The inbox can contain password-reset links; keep it private. No live SMTP secrets
+are stored in the Nix store or repository.
+
+## Migration and cutover order
+
+1. Restore the old database into an empty destination.
+2. Verify source migration history and restored records.
+3. Back up the restored state; explicitly run the pinned release's migrate.js.
+4. Enable the app and test at dev.beanledger.coffee.
+5. Before cutover, stop production writes, take a fresh consistent dump, restore
+   and migrate it again. Discard the rehearsal dataset.
+6. Configure and verify production SMTP, off-site backups, restore recovery,
+   monitoring/alerts, and the production domain/origin before opening traffic.
+7. Switch production DNS after validation. Keep Pond and its database for rollback.
+   Once the new host accepts writes, a DNS-only rollback is not data-safe.
+
+Application startup never runs migrations automatically. The original source dump
+is retained for recovery; Nix generation rollback alone cannot undo schema changes.
+Off-site backup scheduling is not enabled yet. The workstation copy is private
+but is not an automated encrypted backup service.
+
+## Rebuild and recovery
+
+NixOS was installed from the fresh Ubuntu droplet using the pinned installer:
+
+```sh
+nix run .#installer -- --flake .#beanledger --target-host root@143.198.96.75 \
+  --copy-host-keys --generate-hardware-config nixos-generate-config \
+  ./hosts/beanledger/hardware-configuration.nix
+```
+
+That command reformats /dev/vda: it is an installation record, not an update command.
+Use make deploy for updates. SSH host keys were preserved during installation.
+Serial console parameters are configured; DigitalOcean console/recovery access
+still needs an operator drill before production cutover.

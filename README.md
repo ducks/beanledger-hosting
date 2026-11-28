@@ -1,4 +1,9 @@
-# BeanLedger dedicated VPS plan
+# BeanLedger dedicated VPS hosting
+
+**Current setup:** the DigitalOcean host is installed. See [DEPLOYMENT.md](DEPLOYMENT.md)
+for its configuration, release-update Make targets, rehearsal state, and cutover order.
+The notes below are the original planning baseline; the deployment document
+supersedes their undecided host details and older release sequence.
 
 Move the hosted BeanLedger service from Pond to its own NixOS VPS. DigitalOcean
 is a candidate, but the provider, size, region, and provisioning method are not
