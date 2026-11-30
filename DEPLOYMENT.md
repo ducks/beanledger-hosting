@@ -17,6 +17,13 @@
 
 Inspired by pond-nix/scripts/update-service.sh. Run from this repository on the workstation:
 
+Copy `deploy.local.mk.example` to `deploy.local.mk` and set `HOST` to your
+workstation's SSH alias. The local file is ignored by Git. `SSH_OPTS` applies to
+both SSH activation and Nix closure transfer; `NIXOS_CONFIG` selects the flake
+host configuration (default `beanledger`). Command-line Make variables override
+the local file. Remote commands refuse to run without `HOST`; checks and builds
+do not need a deployment target.
+
 ```sh
 make update-release                         # latest published stable GitHub release
 make update-release VERSION=2026.11.28.0     # explicit release

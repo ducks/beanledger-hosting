@@ -1,0 +1,9 @@
+# Copy to deploy.local.mk (ignored by Git).
+# Use an SSH alias defined in your own ~/.ssh/config.
+HOST = my-dev-server
+
+# Optional: bypass a broken system SSH config, for both SSH and Nix copy.
+# SSH_OPTS = -F $(HOME)/.ssh/config
+
+# Optional: select a different configuration exported by this flake.
+# NIXOS_CONFIG = beanledger
