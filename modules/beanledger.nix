@@ -71,6 +71,12 @@ in {
         NODE_ENV = "production";
         ORIGIN = "https://${cfg.domain}";
       };
+      # Match Pond: migrate the pinned release before starting the application.
+      preStart = ''
+        echo "Running database migrations..."
+        cd ${cfg.release}
+        ${pkgs.nodejs_22}/bin/node scripts/migrate.js
+      '';
       serviceConfig = {
         User = "beanledger";
         Group = "beanledger";

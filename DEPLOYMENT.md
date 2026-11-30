@@ -30,7 +30,10 @@ Requires Nix, gh, Python 3, Make, and SSH access. release.json pins the exact UR
 and unpacked Nix hash; it is not a floating latest URL. Nix verifies the archive
 against the pin during builds. Updating the pin alone does not deploy anything.
 Review and commit config changes. make deploy sets the system profile and
-activates the built closure; it does not run application migrations or import data.
+activates the built closure. Before each application start, systemd runs the
+pinned release's `scripts/migrate.js` as the beanledger user, matching Pond.
+Pending migrations must succeed before the application starts; already applied
+migrations are skipped. Deployment does not import data.
 
 ## Basic hardening
 
@@ -82,8 +85,10 @@ are stored in the Nix store or repository.
 
 1. Restore the old database into an empty destination.
 2. Verify source migration history and restored records.
-3. Back up the restored state; explicitly run the pinned release's migrate.js.
-4. Enable the app and test at dev.beanledger.coffee.
+3. For production cutover, back up the restored state before startup. The
+   disposable dev database does not require a pre-update backup.
+4. Enable the app; startup applies pending migrations. Verify migration success
+   and test at dev.beanledger.coffee.
 5. Before cutover, stop production writes, take a fresh consistent dump, restore
    and migrate it again. Discard the rehearsal dataset.
 6. Configure and verify production SMTP, off-site backups, restore recovery,
@@ -91,7 +96,9 @@ are stored in the Nix store or repository.
 7. Switch production DNS after validation. Keep Pond and its database for rollback.
    Once the new host accepts writes, a DNS-only rollback is not data-safe.
 
-Application startup never runs migrations automatically. The original source dump
+Application startup runs pending migrations automatically, before serving traffic.
+Inspect `journalctl -u beanledger` and `schema_migrations` after deployment.
+A failed migration prevents application startup. The original source dump
 is retained for recovery; Nix generation rollback alone cannot undo schema changes.
 Off-site backup scheduling is not enabled yet. The workstation copy is private
 but is not an automated encrypted backup service.

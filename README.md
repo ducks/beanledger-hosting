@@ -28,9 +28,10 @@ it can otherwise override service environment variables. Systemd reads the
 root-only Restic password via `LoadCredential` for the postgres backup user.
 
 The module creates an empty database if absent, but does not initialize the
-schema or run migrations. `startOnBoot` defaults to false: prepare or restore
-the database and explicitly check its migration history before starting the
-app and enabling automatic startup. Backup scheduling defaults to disabled;
+base schema. Like Pond, it runs the pinned release's migrations before each app
+start and prevents startup if migration fails. `startOnBoot` defaults to false:
+prepare or restore the database and check its migration history before starting
+the app and enabling automatic startup. Backup scheduling defaults to disabled;
 initialize the selected repository, provision secrets, and test upload and
 restore before enabling it. The timer reports failures through systemd but no
 remote alerting or automatic pruning has been configured. Caddy will attempt
