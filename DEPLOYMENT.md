@@ -42,6 +42,15 @@ pinned release's `scripts/migrate.js` as the beanledger user, matching Pond.
 Pending migrations must succeed before the application starts; already applied
 migrations are skipped. Deployment does not import data.
 
+## Latest dev update
+
+On 2026-11-30, deployed `v2026.11.30.0` from the
+`feat/deploy-2026-11-30` worktree using `make deploy`. Startup successfully
+applied `018_packaging_variants` and `019_lineup_date_ranges`. The running
+package reports `2026.11.30.0`; BeanLedger, PostgreSQL, and Caddy are active.
+Both loopback and public HTTPS `/login` returned 200. No pre-update backup was
+taken for this disposable dev database. Production on Pond was unchanged.
+
 ## Basic hardening
 
 Only TCP 22/80/443 are allowed inbound by the NixOS firewall (plus normal ICMP).
