@@ -19,7 +19,7 @@ Inspired by pond-nix/scripts/update-service.sh. Run from this repository on the 
 
 Copy `deploy.local.mk.example` to `deploy.local.mk` and set `HOST` to your
 workstation's SSH alias. The local file is ignored by Git. `SSH_OPTS` applies to
-both SSH activation and Nix closure transfer; `NIXOS_CONFIG` selects the flake
+SSH access; `NIXOS_CONFIG` selects the flake
 host configuration (default `beanledger`). Command-line Make variables override
 the local file. Remote commands refuse to run without `HOST`; checks and builds
 do not need a deployment target.
@@ -29,27 +29,51 @@ make update-release                         # latest published stable GitHub rel
 make update-release VERSION=2026.11.28.0     # explicit release
 make check                                  # evaluate and verify unpacked artifact hash
 git diff -- release.json
-make deploy                                 # build, copy closure, activate NixOS
+make deploy                                 # push main, pull on VPS, rebuild there
 make status
 ```
 
 Requires Nix, gh, Python 3, Make, and SSH access. release.json pins the exact URL
 and unpacked Nix hash; it is not a floating latest URL. Nix verifies the archive
 against the pin during builds. Updating the pin alone does not deploy anything.
-Review and commit config changes. make deploy sets the system profile and
-activates the built closure. Before each application start, systemd runs the
+Commit configuration changes and merge into a clean local `main` before running
+`make deploy`. It pushes main to GitHub, fetches and fast-forwards main in
+`~/beanledger-hosting` on the VPS, verifies the exact commit, then runs
+`scripts/activate.sh` there. Dirty checkouts and revision mismatches stop deployment.
+Activation runs `nixos-rebuild build --flake .#beanledger`, then
+`nixos-rebuild switch --flake .#beanledger`, and checks services and loopback HTTP.
+The VPS downloads the pinned application artifact and builds its NixOS system;
+no source files or locally built system closure are copied from the workstation.
+`make check` and `make build` remain optional local checks. Before each application start, systemd runs the
 pinned release's `scripts/migrate.js` as the beanledger user, matching Pond.
 Pending migrations must succeed before the application starts; already applied
 migrations are skipped. Deployment does not import data.
 
+## Server checkout
+
+The public repository is https://github.com/ducks/beanledger-hosting. Bootstrap
+once as the SSH administrator on the VPS:
+
+```sh
+git clone https://github.com/ducks/beanledger-hosting.git ~/beanledger-hosting
+```
+
+Public HTTPS pulls need no deploy key or GitHub credentials. `REMOTE_DIR` defaults
+to `beanledger-hosting`, relative to the SSH user's home; override it in the ignored
+`deploy.local.mk` if needed. Host and SSH settings remain local. Application and
+backup credentials stay outside Git and the Nix store.
+
+For manual activation from the server checkout, pull main with `git pull --ff-only`
+and run `bash scripts/activate.sh`. The script prints the previous system store path
+as a rollback reference; system rollback does not reverse database migrations.
+
 ## Latest dev update
 
-On 2026-11-30, deployed `v2026.11.30.0` from the
-`feat/deploy-2026-11-30` worktree using `make deploy`. Startup successfully
-applied `018_packaging_variants` and `019_lineup_date_ranges`. The running
-package reports `2026.11.30.0`; BeanLedger, PostgreSQL, and Caddy are active.
-Both loopback and public HTTPS `/login` returned 200. No pre-update backup was
-taken for this disposable dev database. Production on Pond was unchanged.
+Release `v2026.12.02.0` is pinned for the feedback follow-up. Deployment verification
+is recorded below after activation. The previous dev version was `v2026.11.30.0`,
+with migrations through 019. This update adds migration 020 for weight reviews.
+Production remains on Pond; no pre-update backup is required for the disposable
+dev database.
 
 ## Basic hardening
 

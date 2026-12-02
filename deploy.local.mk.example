@@ -2,8 +2,11 @@
 # Use an SSH alias defined in your own ~/.ssh/config.
 HOST = my-dev-server
 
-# Optional: bypass a broken system SSH config, for both SSH and Nix copy.
+# Optional: bypass a broken system SSH config, for SSH.
 # SSH_OPTS = -F $(HOME)/.ssh/config
+
+# Optional: checkout directory relative to the remote home.
+# REMOTE_DIR = beanledger-hosting
 
 # Optional: select a different configuration exported by this flake.
 # NIXOS_CONFIG = beanledger

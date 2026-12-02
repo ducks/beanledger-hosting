@@ -2,6 +2,8 @@
 
 **Current setup:** the DigitalOcean host is installed. See [DEPLOYMENT.md](DEPLOYMENT.md)
 for its configuration, release-update Make targets, rehearsal state, and cutover order.
+`make deploy` pushes clean main and pulls/rebuilds it in `~/beanledger-hosting`
+on the VPS, matching the Pond deployment workflow.
 The notes below are the original planning baseline; the deployment document
 supersedes their undecided host details and older release sequence.
 
