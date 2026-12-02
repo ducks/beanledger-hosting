@@ -69,9 +69,15 @@ as a rollback reference; system rollback does not reverse database migrations.
 
 ## Latest dev update
 
-Release `v2026.12.02.0` is pinned for the feedback follow-up. Deployment verification
-is recorded below after activation. The previous dev version was `v2026.11.30.0`,
-with migrations through 019. This update adds migration 020 for weight reviews.
+On 2026-12-02, deployed `v2026.12.02.0` through the server Git checkout and
+remote NixOS build. The running package reports `2026.12.02.0`; migration
+`020_weight_reviews` applied automatically at startup. BeanLedger, PostgreSQL,
+and Caddy are active; loopback and public HTTPS `/login` returned 200.
+Activation retries the loopback check briefly while Node starts listening.
+The previous system was
+`/nix/store/2qy8a40rrrg8p0xr49686j2i1a8g4nv8-nixos-system-beanledger-26.05.20261124.5b31ff9`;
+the updated system is
+`/nix/store/k2b76fxc8rgka0gmg3l93a4ggmfkbldm-nixos-system-beanledger-26.05.20261124.5b31ff9`.
 Production remains on Pond; no pre-update backup is required for the disposable
 dev database.
 
