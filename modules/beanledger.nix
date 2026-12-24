@@ -19,7 +19,7 @@ in {
     mailEnvironmentFile = mkOption {
       type = types.str;
       default = "/run/secrets/beanledger-mail.env";
-      description = "Root-readable systemd environment file containing MAIL_TRANSPORT, SMTP_URL and MAIL_FROM.";
+      description = "Root-readable systemd environment file containing MAIL_TRANSPORT, MAIL_FROM and the SMTP connection settings.";
     };
     backup = {
       enable = mkEnableOption "scheduled off-site BeanLedger database backups";
