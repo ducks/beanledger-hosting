@@ -53,24 +53,8 @@
     domain = "dev.beanledger.coffee";
     release = import ../../release.nix { inherit pkgs; };
     startOnBoot = true;
-    mailEnvironmentFile = toString (pkgs.writeText "beanledger-rehearsal-mail.env" ''
-      MAIL_TRANSPORT=smtp
-      SMTP_URL=smtp://127.0.0.1:1025
-      MAIL_FROM=BeanLedger Test <test@dev.beanledger.coffee>
-    '');
+    mailEnvironmentFile = "/etc/beanledger/mail.env";
     backup.enable = false;
-  };
-  # Rehearsal mail stays on this host; the inbox UI is SSH-only.
-  systemd.services.beanledger-mailpit = {
-    wantedBy = [ "multi-user.target" ];
-    after = [ "network.target" ];
-    serviceConfig = {
-      DynamicUser = true;
-      StateDirectory = "beanledger-mailpit";
-      ExecStart = "${pkgs.mailpit}/bin/mailpit --smtp 127.0.0.1:1025 --listen 127.0.0.1:8025 --database /var/lib/beanledger-mailpit/mail.db";
-      Restart = "on-failure";
-      NoNewPrivileges = true;
-    };
   };
 
   services.fail2ban = {

@@ -84,7 +84,7 @@ dev database.
 ## Basic hardening
 
 Only TCP 22/80/443 are allowed inbound by the NixOS firewall (plus normal ICMP).
-PostgreSQL, Node, Caddy's admin API, SMTP capture, and its inbox bind locally.
+PostgreSQL, Node and Caddy's admin API bind locally.
 SSH accepts only urho with keys; root/password/keyboard-interactive login and
 X11 forwarding are disabled. Fail2ban watches sshd: five failures, one-hour ban.
 Forwarded/source-routed packet and redirect settings are restricted.
@@ -116,16 +116,33 @@ The app now starts on boot and serves the dev hostname over verified HTTPS.
 The pre-migration PostgreSQL 18 dump is /root/beanledger-before-migrations-20261128.dump.
 Production may have newer writes. Test data must not be merged back into production.
 
-Mail uses SMTP to local Mailpit, not Mailgun. No customer email leaves the server.
-Open the private inbox through SSH:
+### Dev transactional mail
+
+Dev serves active workspaces. Before switching from Mailpit, verify the sender
+in SMTP2GO and create a dedicated SMTP user. Run this from the workstation
+using the beanledger-dev SSH alias.
 
 ```sh
-ssh -N -L 8025:127.0.0.1:8025 urho@143.198.96.75
-# then open http://localhost:8025
+python3 scripts/install-dev-mail.py
 ```
 
-The inbox can contain password-reset links; keep it private. No live SMTP secrets
-are stored in the Nix store or repository.
+The installer prompts for the sender address, SMTP username and hidden password.
+It checks authentication over required STARTTLS on mail.smtp2go.com port 2525
+from the current app release. Only a successful check replaces the root-only
+/etc/beanledger/mail.env file. The previous file, if present, is retained as
+mail.env.previous in the same directory. Keep both files out of Git and Nix.
+The host sets ORIGIN from the dev domain for links in transactional messages.
+
+Install credentials before deploying this configuration. Deployment restarts
+BeanLedger and removes the Mailpit service. Previously captured mail stays
+private and is never forwarded. For later credential rotations, restart
+beanledger.service after installing the replacement. Check service health
+and verify delivery with an approved test recipient. Check the link hostname
+without sharing any login tokens. SMTP authentication alone cannot verify delivery.
+
+For a failed rotation, restore the previous credential file as root with mode
+0600 and restart the service. To revert the initial switch, restore the previous
+host configuration and redeploy. Mailpit then captures new messages locally.
 
 ## Migration and cutover order
 
