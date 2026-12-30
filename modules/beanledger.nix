@@ -68,6 +68,9 @@ in {
         DATABASE_URL = "postgresql:///beanledger?host=/run/postgresql";
         HOST = "127.0.0.1";
         PORT = "3004";
+        # Caddy is the only proxy. Use the address it records for rate limits.
+        ADDRESS_HEADER = "X-Forwarded-For";
+        XFF_DEPTH = "1";
         NODE_ENV = "production";
         ORIGIN = "https://${cfg.domain}";
       };

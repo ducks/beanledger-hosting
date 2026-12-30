@@ -11,6 +11,12 @@
 - SSH: urho only, public-key authentication; root SSH and passwords are disabled.
   urho has passwordless sudo and is a trusted Nix administrator.
 - PostgreSQL 18 is local only. Caddy exposes HTTP/HTTPS.
+
+Caddy is the sole public proxy. Keep Node on loopback and leave Caddy’s
+default handling of incoming forwarding headers in place. The app uses the
+rightmost address in `X-Forwarded-For` (`XFF_DEPTH=1`) for account rate limits.
+Revisit both Caddy’s trusted proxies and the adapter depth before adding a
+CDN or load balancer. Keep these settings out of the mail environment file.
 - Source: hosts/beanledger/, with hardware configuration generated on the droplet.
 
 ## Release workflow
