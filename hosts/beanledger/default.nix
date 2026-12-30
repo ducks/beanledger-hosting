@@ -14,6 +14,8 @@
   networking.defaultGateway = { address = "143.198.96.1"; interface = "eth0"; };
   networking.defaultGateway6 = { address = "2604:a880:4:1d0::1"; interface = "eth0"; };
   networking.nameservers = [ "10.124.15.254" "1.1.1.1" ];
+  # Preserve the 26.05 reverse path filter across the 26.11 default change.
+  networking.firewall.checkReversePath = "strict";
   networking.firewall = { enable = true; allowedTCPPorts = [ 22 80 443 ]; };
   boot.loader.grub.enable = true;
   boot.kernelParams = [ "console=ttyS0,115200n8" "console=tty0" ];
@@ -87,6 +89,6 @@
   environment.systemPackages = with pkgs; [ curl git htop jq nodejs_22 restic ripgrep ];
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   nix.gc = { automatic = true; dates = "weekly"; options = "--delete-older-than 30d"; };
-  services.journald.extraConfig = "SystemMaxUse=256M";
+  services.journald.settings.Journal.SystemMaxUse = "256M";
   system.stateVersion = "26.05";
 }

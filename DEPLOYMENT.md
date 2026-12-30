@@ -5,7 +5,7 @@
 - Droplet: 624319176, named beanledger, SFO3.
 - IPv4: 143.198.96.75; IPv6: 2604:a880:4:1d0:0:3:f1a3:8000.
 - Plan: 2 vCPU, 4 GiB RAM, 80 GiB disk, $24/month before tax.
-- NixOS 26.05, pinned in flake.lock. Review/upgrade before its December 2026 support end.
+- NixOS 26.11, pinned in flake.lock. Review before support ends on 2027-06-30. Keep system.stateVersion at 26.05.
 - Disk: /dev/vda, BIOS GRUB, ext4 root and 2 GiB swap.
 - Test hostname: dev.beanledger.coffee. Production remains on Pond.
 - SSH: urho only, public-key authentication; root SSH and passwords are disabled.
