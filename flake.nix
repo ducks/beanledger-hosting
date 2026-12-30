@@ -25,6 +25,8 @@
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
       in
         assert c.systemd.services.beanledger.environment.HOST == "127.0.0.1";
+        assert c.systemd.services.beanledger.environment.ADDRESS_HEADER == "X-Forwarded-For";
+        assert c.systemd.services.beanledger.environment.XFF_DEPTH == "1";
         assert c.systemd.services.beanledger.wantedBy == [];
         assert c.systemd.timers.beanledger-backup.wantedBy == [ "timers.target" ];
         assert c.services.postgresql.package.psqlSchema == "18";
