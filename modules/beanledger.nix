@@ -72,6 +72,8 @@ in {
         ADDRESS_HEADER = "X-Forwarded-For";
         XFF_DEPTH = "1";
         NODE_ENV = "production";
+        # CSV imports allow 2 MiB plus JSON escaping and metadata.
+        BODY_SIZE_LIMIT = "5M";
         ORIGIN = "https://${cfg.domain}";
       };
       # Match Pond: migrate the pinned release before starting the application.
